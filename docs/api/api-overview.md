@@ -1,6 +1,6 @@
 # API overview
 
-The Express API is served under `/api/v1`.
+The Express API is primarily served under `/api/v1`; clinician AI and Gemini Live use `/api/ai`. This page is a quick reference. The complete route inventory, access rules, payload examples, and WebSocket events are in the [API contract index](README.md).
 
 ## Authentication
 
@@ -40,4 +40,4 @@ The Express API is served under `/api/v1`.
 
 Patient writes accept a decimal `value`, `unit` (`mg/dL` or `mmol/L`), `measuredAt`, context (`FASTING`, `BEFORE_MEAL`, `AFTER_MEAL`, or `RANDOM`), and optional notes. Values are stored as PostgreSQL `numeric`; records are manual-source records in this milestone.
 
-All connection and profile routes are authenticated. Doctor operations require a verified doctor; patient operations require an active patient account. The authoritative schemas and response types are in `apps/api/src/modules/auth`, `apps/api/src/modules/connections`, and `apps/api/src/modules/patients`.
+All connection and profile routes are authenticated. Doctor operations require a verified doctor; patient operations require an active patient account. Doctor patient reads additionally require an active relationship. The authoritative schemas and response types are in [`apps/api/src/modules`](../../apps/api/src/modules).

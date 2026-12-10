@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640" viewBox="0 0 360 640" role="img" aria-labelledby="title description">
+  <title id="title">Android screenshot pending</title>
+  <desc id="description">Placeholder only. Add a reviewed screenshot from a synthetic demo account.</desc>
+  <rect width="360" height="640" fill="#f4f5f6"/>
+  <rect x="28" y="28" width="304" height="584" rx="24" fill="none" stroke="#64707b" stroke-width="2" stroke-dasharray="8 8"/>
+  <path d="M145 266h70M180 231v70" stroke="#64707b" stroke-width="2"/>
+  <text x="180" y="350" fill="#26323c" font-family="sans-serif" font-size="20" text-anchor="middle">Android screenshot</text>
+  <text x="180" y="382" fill="#58636d" font-family="sans-serif" font-size="14" text-anchor="middle">pending synthetic-data review</text>
+</svg>

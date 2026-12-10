@@ -71,6 +71,9 @@ pip-wheel-metadata/
 # Add specific large/private dataset paths here when needed.
 **/experiments/**/artifacts/
 
+# Private operational notes; never commit account, deployment, billing or security-review details.
+/docs/private/
+
 # IDEs and editors
 .idea/
 *.iml

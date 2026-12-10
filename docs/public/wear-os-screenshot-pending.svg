@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" role="img" aria-labelledby="title description">
+  <title id="title">Wear OS screenshot pending</title>
+  <desc id="description">Placeholder only. Add a reviewed screenshot from a synthetic demo account.</desc>
+  <rect width="400" height="400" fill="#f4f5f6"/>
+  <circle cx="200" cy="200" r="156" fill="none" stroke="#64707b" stroke-width="2" stroke-dasharray="8 8"/>
+  <path d="M165 151h70M200 116v70" stroke="#64707b" stroke-width="2"/>
+  <text x="200" y="235" fill="#26323c" font-family="sans-serif" font-size="20" text-anchor="middle">Wear OS screenshot</text>
+  <text x="200" y="267" fill="#58636d" font-family="sans-serif" font-size="14" text-anchor="middle">pending synthetic-data review</text>
+</svg>

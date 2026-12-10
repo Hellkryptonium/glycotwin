@@ -1,6 +1,6 @@
 # GlycoTwin Database Schema
 
-The initial PostgreSQL schema is defined in `apps/api/src/db/schema`. Drizzle Kit migrations are generated in `apps/api/drizzle`.
+Current PostgreSQL definitions are in [`apps/api/src/db/schema`](../apps/api/src/db/schema); Drizzle Kit migrations are in [`apps/api/drizzle`](../apps/api/drizzle). The migration inventory and commands are indexed in [database documentation](database/README.md).
 
 ## Entities
 
@@ -10,6 +10,12 @@ The initial PostgreSQL schema is defined in `apps/api/src/db/schema`. Drizzle Ki
 - `doctor_patient_invitations` records a doctor's request to establish a patient relationship and its consent response.
 - `doctor_patient_relationships` records access relationships created from accepted invitations. Active and revoked relationships are retained for auditability.
 - `glucose_readings` stores patient-owned manual blood glucose records with a PostgreSQL `numeric` value, original unit, measurement context, measured timestamp, notes, and audit timestamps.
+- `lifestyle_entries` stores patient-owned meals, activity, sleep, and symptom entries, including an optional carbohydrate estimate on meals.
+- `medications` and `medication_doses` store patient-entered medication schedules and dose status/history. They do not automate reminders or adherence judgments.
+- `device_activity` stores watch activity records such as steps, workouts, and heart rate with source and stable event identity.
+- `auth_sessions` bounds refresh-token sessions; `care_items` and `visit_briefs` store relationship-scoped follow-ups/goals and patient-selected records for visit preparation.
+- `ai_conversations`/`ai_messages` and `patient_ai_conversations`/`patient_ai_messages` persist clinician and patient AI chat histories separately.
+- `media_assets` stores private object metadata, ownership, purpose, declared content type/size and upload status; binary data is held in configured external storage, not PostgreSQL.
 - `refresh_tokens` stores only a unique hash and lifecycle timestamps. Raw refresh tokens must never be persisted.
 - `audit_logs` stores actor, action, resource, JSON metadata, and creation time. Metadata must exclude passwords, tokens, and unnecessary health information.
 
@@ -67,4 +73,4 @@ npm run db:migrate
 npm run db:studio
 ```
 
-The initial migration was generated with Drizzle Kit and reviewed manually for the PostgreSQL trigger constraints in the follow-up migration. Do not run `db:migrate` against production until the migration has been reviewed and approved. No migration was applied by this task, and no existing database data was deleted or reset.
+The initial migration was generated with Drizzle Kit and reviewed manually for the PostgreSQL trigger constraints in the follow-up migration. The sequence through `0011_media_assets.sql` adds the domains listed above; see [migration inventory](database/README.md). Do not run `db:migrate` against production until the migration has been reviewed and approved. No migration was applied by this documentation task, and no existing database data was deleted or reset.

@@ -1,139 +1,139 @@
-# GlycoTwin
+<p align="center">
+  <strong style="font-size:2em">GlycoTwin</strong>
+</p>
+<p align="center">A connected diabetes digital-twin platform.</p>
 
-GlycoTwin is a diabetes digital-twin platform for connecting patients with doctors. It currently focuses on secure account access and a consent-based doctor-patient connection workflow; it does not yet provide clinical recommendations, glucose monitoring, or validated predictions.
+<p align="center">
+  <a href="https://glycotwin.me">Website</a> |
+  <a href="https://api.glycotwin.me/health">API health</a> |
+  <a href="https://glycotwin.me/download">Android downloads</a> |
+  <a href="https://github.com/Hellkryptonium/glycotwin/releases/tag/android-phone-beta-3">Phone beta</a> |
+  <a href="https://github.com/Hellkryptonium/glycotwin/releases/tag/android-watch-beta-1">Wear OS beta</a> |
+  <a href="docs/README.md">Documentation</a>
+</p>
 
-## Status
+> Demo video: not published yet.
 
-### Implemented and tested
+<p align="center">
+  <a href="https://glycotwin.me"><img src="docs/public/doctor_dashboard.png" width="100%" alt="GlycoTwin website preview" /></a>
+</p>
 
-- Doctor registration and login in the web dashboard.
-- Patient registration and login in the native Android app.
-- JWT access tokens and rotating opaque refresh tokens.
-- Doctor patient search and invitation creation.
-- Patient invitation listing, acceptance, and decline.
-- Connected patient visibility in the doctor dashboard after consent.
-- Patient profile completion and read-only connected-patient profile viewing.
-- Manual blood glucose recording for patients and read-only connected-doctor history.
-- Descriptive glucose trends and daily analytics for patients and connected verified doctors.
-- Patient-owned lifestyle tracking for meals, activity, sleep, and symptoms, with connected-doctor read-only timelines.
-- Patient-owned medication tracking with dose history and connected-doctor read-only medication views.
-- PostgreSQL schema and Drizzle migrations.
+## Overview
 
-### Implemented but not fully end-to-end verified
+GlycoTwin connects a patient-owned health record with a clinician workspace through explicit, revocable consent. The product combines a Kotlin Android patient app, a Next.js doctor dashboard, and a TypeScript API backed by PostgreSQL. A separate Python service hosts an educational Pima classification experiment; it is not connected to the care workflow.
 
-- Android invitation refresh and connection UI against a live doctor-dashboard session.
-- The separate ML research API and generated model artifacts.
+## Implemented capabilities
 
-### Planned
+- **Accounts and access:** doctor and patient registration/sign-in, short-lived access tokens, rotating refresh sessions, account security settings, and consent-based doctor invitations and revocation.
+- **Health records:** patient glucose entry and history, descriptive glucose analytics, medication/dose and lifestyle tracking, a shared timeline, care goals/follow-ups, and patient-selected visit briefs.
+- **Connected data:** opt-in Health Connect glucose import; optional, separately controlled phone/watch sharing of the latest glucose reading and watch activity.
+- **AI assistance:** optional Gemini-powered patient conversations and image review, clinician chat, and clinician voice sessions. AI is not a diagnosis or treatment service.
+- **Media:** optional private S3-compatible object storage through Backblaze B2 with short-lived signed upload/download URLs.
+- **Release automation:** separate manually dispatched Android phone and Wear OS beta workflows build, test, sign and publish APKs.
 
-- Patient profile editing and richer relationship management.
-- Device-imported health data and richer digital-twin views.
-- Clinical data integrations and validated research workflows.
+Status detail and verification boundaries are in [project status](docs/project/README.md).
 
 ## Architecture
 
-```text
-GlycoTwin/
-├── apps/
-│   ├── api/                 Express + TypeScript API
-│   ├── doctor_dashboard/    Next.js doctor web application
-│   ├── ml-service/          FastAPI research service
-│   └── patient_mobile/      Kotlin + Jetpack Compose Android app
-├── docs/                    Architecture and development documentation
-└── README.md
+```mermaid
+flowchart LR
+  subgraph Care[Authenticated patient-care workflow]
+    P[Patient Android app]
+    W[Wear OS companion]
+    D[Doctor Next.js workspace]
+    API[Express API<br/>authentication, consent, validation]
+    DB[(PostgreSQL<br/>Drizzle schema and migrations)]
+    HC[Android Health Connect]
+    GEN[Google Gemini API<br/>optional AI provider]
+    B2[Backblaze B2<br/>optional private media]
+    P <-->|opt-in Data Layer sync| W
+    HC -->|patient-authorized glucose import| P
+    P -->|HTTPS JSON /api/v1| API
+    D -->|same-origin /backend proxy| API
+    W -.->|activity is relayed by phone| P
+    API <--> DB
+    API -.->|optional patient/doctor AI| GEN
+    API -.->|signed object URLs| B2
+  end
+
+  subgraph Research[Separate research service]
+    ML[FastAPI Model A]
+    PD[(Local Pima dataset<br/>and generated artifacts)]
+    NH[NHANES experiment code<br/>and reports]
+    ML --> PD
+    NH -.->|offline experiment; not wired to API| ML
+  end
+
+  CI[GitHub Actions<br/>phone and watch release workflows]
+  CI -->|build, test, sign, publish APKs| P
+  CI -->|build, test, sign, publish APKs| W
 ```
 
-The doctor dashboard and patient app communicate with the Express API under `/api/v1`. The API uses PostgreSQL through Drizzle ORM. The ML service is a separate research application and is not part of the authenticated patient-care workflow.
+The NHANES work is an offline research experiment. Neither it nor the Pima classifier is used for patient care or clinical decisions.
 
-Glucose analytics is available at `GET /api/v1/patient/analytics/glucose` and `GET /api/v1/doctor/patients/:patientId/analytics/glucose` with `range=7d`, `30d`, or `90d`. It reports actual readings and descriptive aggregates only.
-Medication tracking uses patient-owned medication and dose records. Patients manage medication details and dose status; verified doctors can view medications and recorded dose statistics only through active relationships.
+## Screenshots
 
-## Technology stack
+The web preview above is a public landing-page capture. The Android and Wear OS captures below are placeholders, not fabricated product screens. Replace them only with reviewed captures from synthetic demo accounts.
 
-- **API:** Node.js, Express 5, TypeScript, Zod, JOSE, bcryptjs, Pino.
-- **Database:** PostgreSQL with Drizzle ORM and Drizzle Kit migrations.
-- **Doctor dashboard:** Next.js, React, TypeScript, TanStack Query, Axios, Zustand, Tailwind CSS.
-- **Patient app:** Kotlin, Jetpack Compose, Material 3, Retrofit, Kotlin Coroutines/Flow, Android Keystore.
-- **ML research:** Python, FastAPI, scikit-learn, XGBoost, pandas, NumPy, pytest.
+<table>
+  <tr>
+    <td align="center"><strong>Web</strong><br><img src="docs/public/doctor_dashboard.png" width="100%" alt="GlycoTwin web experience" /></td>
+    <td align="center"><strong>Android</strong><br><img src="docs/public/android-screenshot-pending.svg" width="220" alt="Android screenshot pending review" /></td>
+    <td align="center"><strong>Wear OS</strong><br><img src="docs/public/wear-os-screenshot-pending.svg" width="220" alt="Wear OS screenshot pending review" /></td>
+  </tr>
+</table>
 
-## Getting started
+## ML research
 
-### Prerequisites
+- **Pima:** a 768-row educational classification experiment. Zero sentinels in selected measurements are imputed inside training folds; Logistic Regression and XGBoost are compared with stratified five-fold training CV, then the selected model is evaluated once on a stratified 20% holdout at a fixed 0.5 cutoff. Its generated metrics are not present in this checkout, so no Pima score is repeated here.
+- **NHANES 2017-2018:** separate cross-sectional experiments with distinct targets, cohort construction and reports. The corrected fasting-eligible primary cohort has 1,823 participants (115 positive); its holdout has 455 participants (27 positive). Random Forest reached ROC-AUC 0.799 and average precision 0.178, but a training-selected sensitivity-oriented threshold yielded 96.3% sensitivity, 29.7% specificity and 8.0% precision on that small holdout. The research report concludes that no classifier is suitable for user-facing assessment.
 
-- Node.js and npm.
-- PostgreSQL.
-- Android Studio and an Android emulator for the patient app.
-- Python 3.11+ for the research service.
+These are exploratory, unweighted model evaluations, not clinical validation, future-onset prediction, diagnostic accuracy or clinical effectiveness. See the [research index](docs/ml/README.md) and its linked original reports for methods and caveats.
 
-### API
+## Technology
 
-```powershell
+| Area | Main technologies |
+| --- | --- |
+| API | Node.js, TypeScript, Express 5, Zod, Drizzle ORM, PostgreSQL |
+| Doctor workspace | Next.js 14, React 18, TanStack Query, Axios, Zustand, Tailwind CSS |
+| Patient app | Kotlin, Jetpack Compose, Retrofit, Coroutines/Flow, Health Connect |
+| Watch | Android / Wear OS, Google Play Services Wearable Data Layer |
+| Research | Python, FastAPI, pandas, NumPy, scikit-learn, XGBoost |
+| Integrations | Gemini, optional Backblaze B2, GitHub Actions |
+
+Pinned and declared dependency versions are documented in [technology and integrations](docs/overview/README.md#technology-and-integrations).
+
+## Repository and quick start
+
+```text
+apps/api/                 Express API, Drizzle schema, migrations and Vitest tests
+apps/doctor_dashboard/    Next.js clinician workspace
+apps/patient_mobile/      Kotlin Android patient app
+apps/wearable/            Wear OS companion
+apps/ml-service/          FastAPI Pima service and separate NHANES experiments
+docs/                     Indexed engineering documentation and reviewed assets
+.github/workflows/        Android phone/watch beta release automation
+```
+
+Prerequisites: Node.js/npm, PostgreSQL, Python 3.11+, and Android Studio with the Android SDK for mobile builds.
+
+```bash
 cd apps/api
-npm install
-Copy-Item .env.example .env
-# Fill DATABASE_URL and JWT secrets in .env.
+npm ci
+cp .env.example .env
+# Set DATABASE_URL, JWT_ACCESS_SECRET, JWT_REFRESH_SECRET and FRONTEND_ORIGIN.
 npm run db:migrate
 npm run dev
 ```
 
-The API listens on port `5000` by default. See [apps/api/README.md](apps/api/README.md).
+In separate terminals, run the web app with `cd apps/doctor_dashboard && npm ci && cp .env.example .env.local && npm run dev`. Open either Android project in Android Studio, or follow the [local development guide](docs/guides/README.md). API migrations require a local PostgreSQL database; the ML service has its own dataset/artifact setup and is not required for the care workflow.
 
-### Doctor dashboard
+## Documentation
 
-```powershell
-cd apps/doctor_dashboard
-npm install
-Copy-Item .env.example .env.local
-npm run dev
-```
+Start at the [documentation index](docs/README.md). It links the architecture, backend modules, API contracts, frontend, mobile, wearable, ML research, database, infrastructure, security, testing, benchmarks, setup guides, project status and assets.
 
-The dashboard uses `NEXT_PUBLIC_API_BASE_URL`, defaulting to `http://localhost:5000/api/v1`.
+## Status and disclaimer
 
-### Patient Android app
+The hosted web experience, API health endpoint, phone beta 3 and watch beta 1 were reachable when this README was reviewed. The API root returns 404; use its health endpoint. The ML host did not return verifiable page content and is not presented as an operational public service. The Android releases are tester builds and explicitly use synthetic data.
 
-Open `apps/patient_mobile` in Android Studio, start the API, select an emulator, and run the `app` configuration. Build and test from PowerShell:
-
-```powershell
-cd apps/patient_mobile
-.\gradlew.bat :app:assembleDebug
-.\gradlew.bat :app:testDebugUnitTest
-```
-
-The debug API URL is configurable with `-PAPI_BASE_URL=...`. Android Emulator host routing normally uses `http://10.0.2.2:5000/api/v1/`; a host LAN address may be required on some Windows virtualization setups.
-
-### ML research service
-
-See [apps/ml-service/README.md](apps/ml-service/README.md). Its dataset and model artifacts are generated locally and are not required to run the core API/dashboard/mobile workflow.
-
-## API
-
-The API prefix is `/api/v1`. Authentication, connection routes, validation schemas, and response contracts are maintained in `apps/api/src/modules`. See [docs/api/api-overview.md](docs/api/api-overview.md) and [apps/api/README.md](apps/api/README.md).
-
-
-## Project Screenshots
-
-### Doctor Dashboard
-
-<p align="center">
-  <img src="docs/public/doctor_dashboard.png" width="85%" alt="GlycoTwin Doctor Dashboard"/>
-</p>
-
-### Patient Mobile Application
-
-<p align="center">
-  <img src="docs/public/patient_app.png" width="32%" alt="Patient App"/>
-  <img src="docs/public/health_track.png" width="32%" alt="Health Tracking"/>
-  <img src="docs/public/health_trends.png" width="32%" alt="Health Trends"/>
-</p>
-
-<p align="center">
-  <img src="docs/public/medicine_track.png" width="32%" alt="Medicine Tracking"/>
-  <img src="docs/public/doctor_connection.png" width="32%" alt="Doctor Connection"/>
-</p>
-
-
-## Security and medical disclaimer
-
-Authentication uses short-lived signed access tokens and rotating opaque refresh tokens. Passwords are hashed; raw refresh tokens are not stored by the API, and the Android app protects session tokens with Android Keystore. Doctor-patient data access is created only after patient consent to an invitation.
-
-Keep `.env` files, keys, credentials, and service-account files out of Git. The ML service is experimental research code. GlycoTwin is not a clinically validated medical device and must not be used for diagnosis, treatment, or medical decision-making.
+GlycoTwin is a software project, not a clinically validated medical device. It must not be used to diagnose, treat, screen for, or make medical decisions about diabetes. AI responses and research outputs are not clinical advice. Contributors and repository history are listed on [GitHub](https://github.com/Hellkryptonium/glycotwin/graphs/contributors).

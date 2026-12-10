@@ -27,7 +27,7 @@ Never commit `.env` or real credentials. Production rejects `DEMO_MODE=true`. Th
 
 ## Commands
 
-For a loopback Docker PostgreSQL database and a shell-only `DATABASE_URL` override, see the [local development guide](../../docs/development/development-guide.md#docker-postgresql).
+For local PostgreSQL setup and client workflows, see the [developer guides](../../docs/guides/README.md).
 
 ```powershell
 npm install
@@ -87,4 +87,4 @@ npm test
 Analytics is read-only, uses UTC date buckets, and requires patient ownership or an active verified doctor relationship.
 Medication records are entered by patients only. The `0005_sour_wasp.sql` forward migration adds `medications` and `medication_doses`; no reminders, recommendations, or clinical adherence interpretation are provided.
 
-The regular test suite runs without PostgreSQL. The opt-in device records integration test uses the [local Docker replay setup](../../docs/development/development-guide.md#phone-watch-and-dashboard-replay).
+The regular test suite needs test-only configuration values but no reachable PostgreSQL server. The opt-in device records integration test requires PostgreSQL; see the [testing guide](../../docs/testing/README.md) and [developer guides](../../docs/guides/README.md).
