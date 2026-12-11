@@ -78,7 +78,7 @@ The web preview above is a public landing-page capture. The Android and Wear OS 
 <table>
   <tr>
     <td align="center"><strong>Web</strong><br><img src="docs/public/doctor_dashboard.png" width="100%" alt="GlycoTwin web experience" /></td>
-    <td align="center"><strong>Android</strong><br><img src="docs/public/android-screenshot-pending.svg" width="220" alt="Android screenshot pending review" /></td>
+    <td align="center"><strong>Android</strong><br><img src="docs/public/glycotwinmobile.png" width="220" alt="Android screenshot pending review" /></td>
     <td align="center"><strong>Wear OS</strong><br><img src="docs/public/wear-os-screenshot-pending.svg" width="220" alt="Wear OS screenshot pending review" /></td>
   </tr>
 </table>
